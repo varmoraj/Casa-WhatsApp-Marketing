@@ -82,6 +82,7 @@ let contacts=['919409490194'];
 const DEFAULT_OWN_NUMBER='919409490194';
 const linkStates={}; // opened / manually marked sent, held for this page session
 const $=id=>document.getElementById(id);
+window.addEventListener('DOMContentLoaded',()=>render());
 function normalizePhone(value){
  let s=String(value??'').trim();const hadPlus=s.startsWith('+');
  s=s.replace(/(?:ext\.?|extension|x)\s*\d+$/i,'');
