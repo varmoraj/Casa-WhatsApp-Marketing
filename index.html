@@ -126,7 +126,7 @@ async function readContacts(file){
  if(ext==='pdf')return readPdf(file);
  throw Error('Please select an Excel, CSV or PDF file.');
 }
-function makeLink(phone,message){return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message)}
+function makeLink(phone,message){return 'https://wa.me/'+String(phone).replace(/\\D/g,'')+'?text='+encodeURIComponent(message)}
 function statusCell(key){
  const state=linkStates[key]||'';
  const label=state==='sent'?'Sent':state==='opened'?'WhatsApp Opened':'Not Sent';
