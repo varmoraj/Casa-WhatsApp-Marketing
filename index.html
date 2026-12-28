@@ -27,6 +27,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <header><h1>CASA VIRTUE</h1><p>WhatsApp Marketing Link Generator · Design Freedom | Manufacturing Flexibility</p></header>
 <main>
 <section class="card"><h2>1. Upload Contact List</h2>
+<p class="hint">Your own WhatsApp number is pinned at the top of the contact list by default.</p>
 <label for="file">Excel (.xlsx, .xls, .csv) or PDF</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.pdf">
 <label for="cc">Default country code (for example, India = 91)</label><input id="cc" value="91" inputmode="numeric">
 <p class="hint">Excel: the tool checks columns named Phone, Mobile, WhatsApp, Contact, Number or Tel. If no matching heading exists, it scans cells. PDF: selectable text is scanned for phone numbers. Scanned/image-only PDFs may not work. Always verify extracted numbers before opening WhatsApp.</p>
@@ -77,7 +78,8 @@ _Design Freedom | Manufacturing Flexibility_</textarea></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-let contacts=[];
+let contacts=['919409490194'];
+const DEFAULT_OWN_NUMBER='919409490194';
 const linkStates={}; // opened / manually marked sent, held for this page session
 const $=id=>document.getElementById(id);
 function normalizePhone(value){
@@ -126,10 +128,10 @@ function statusCell(key){
  return '<div><span class="status-pill '+cls+'">'+label+'</span><br><button class="mark-sent '+(state==='sent'?'done':'')+'" data-status-key="'+key+'">'+btn+'</button></div>';
 }
 function render(){
- if(!contacts.length){$('results').textContent='No phone numbers found. Check the file or ensure it contains selectable phone numbers.';return}
+ if(!contacts.length){$('results').textContent='Your own number is ready. Upload a contact file to add more numbers.';return}
  const m1=$('msg1').value,m2=$('msg2').value;
  let html='<p><b>'+contacts.length+'</b> unique contact number(s) found. Green links mean WhatsApp was opened. Use <b>Mark Sent</b> only after you send the message in WhatsApp.</p><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Phone</th><th>Message 1 Link / Status</th><th>Message 2 Link / Status</th></tr></thead><tbody>';
- contacts.forEach((p,i)=>{const k1=p+'-m1',k2=p+'-m2';html+='<tr><td>'+(i+1)+'</td><td>+'+p+'</td><td><a class="'+((linkStates[k1]||'')!=='not-opened'&&linkStates[k1]==='opened'?'opened':'')+'" data-link-key="'+k1+'" target="_blank" rel="noopener noreferrer" href="'+makeLink(p,m1)+'">'+(linkStates[k1]==='opened'?'Opened WhatsApp':'Open WhatsApp')+'</a>'+statusCell(k1)+'</td><td><a class="'+(linkStates[k2]==='opened'?'opened':'')+'" data-link-key="'+k2+'" target="_blank" rel="noopener noreferrer" href="'+makeLink(p,m2)+'">'+(linkStates[k2]==='opened'?'Opened WhatsApp':'Open WhatsApp')+'</a>'+statusCell(k2)+'</td></tr>'});
+ contacts.forEach((p,i)=>{const k1=p+'-m1',k2=p+'-m2';html+='<tr'+(p===DEFAULT_OWN_NUMBER?' style="background:#fff8e8;font-weight:600"':'')+'><td>'+(i+1)+'</td><td>+'+p+(p===DEFAULT_OWN_NUMBER?' <span class="status-pill">MY NUMBER</span>':'')+'</td><td><a class="'+((linkStates[k1]||'')!=='not-opened'&&linkStates[k1]==='opened'?'opened':'')+'" data-link-key="'+k1+'" target="_blank" rel="noopener noreferrer" href="'+makeLink(p,m1)+'">'+(linkStates[k1]==='opened'?'Opened WhatsApp':'Open WhatsApp')+'</a>'+statusCell(k1)+'</td><td><a class="'+(linkStates[k2]==='opened'?'opened':'')+'" data-link-key="'+k2+'" target="_blank" rel="noopener noreferrer" href="'+makeLink(p,m2)+'">'+(linkStates[k2]==='opened'?'Opened WhatsApp':'Open WhatsApp')+'</a>'+statusCell(k2)+'</td></tr>'});
  $('results').innerHTML=html+'</tbody></table></div>';$('downloadBtn').disabled=false;
 }
 $('results').addEventListener('click',e=>{
@@ -140,7 +142,7 @@ $('results').addEventListener('click',e=>{
 });
 $('readBtn').addEventListener('click',async()=>{const f=$('file').files[0];if(!f){$('status').textContent='Please choose a file first.';return}
  $('status').textContent='Reading file…';$('readBtn').disabled=true;contacts=[];
- try{contacts=await readContacts(f);$('status').textContent='Found '+contacts.length+' unique number(s).';$('generateBtn').disabled=!contacts.length;render()}
+ try{contacts=await readContacts(f);contacts=[DEFAULT_OWN_NUMBER,...contacts.filter(p=>p!==DEFAULT_OWN_NUMBER)];$('status').textContent='Found '+(contacts.length-1)+' file number(s). Your number is pinned first.';$('generateBtn').disabled=false;render()}
  catch(e){$('status').textContent='Unable to read file: '+e.message}
  finally{$('readBtn').disabled=false}
 });
