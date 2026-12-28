@@ -18,6 +18,7 @@ a.opened{color:#16803c;background:#e7f6eb;padding:5px 8px;border-radius:6px}
 .status-pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 8px;border-radius:20px;background:#f0ece7;color:#6b625a;white-space:nowrap}
 .status-pill.opened{background:#e7f6eb;color:#16803c}
 .status-pill.sent{background:#d9f2e2;color:#126b35}
+.link-status{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;white-space:nowrap}
 .mark-sent{padding:6px 9px;margin:4px 0 0;background:#eee7df;color:var(--wine);font-size:12px}
 .mark-sent.done{background:#16803c;color:white}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
@@ -126,13 +127,13 @@ function statusCell(key){
  const label=state==='sent'?'Sent':state==='opened'?'WhatsApp Opened':'Not Sent';
  const cls=state==='sent'?'sent':state==='opened'?'opened':'';
  const btn=state==='sent'?'Undo Sent':'Mark Sent';
- return '<div><span class="status-pill '+cls+'">'+label+'</span><br><button class="mark-sent '+(state==='sent'?'done':'')+'" data-status-key="'+key+'">'+btn+'</button></div>';
+ return '<span class="status-pill '+cls+'">'+label+'</span><button class="mark-sent '+(state==='sent'?'done':'')+'" data-status-key="'+key+'">'+btn+'</button>';
 }
 function render(){
  if(!contacts.length){$('results').textContent='Your own number is ready. Upload a contact file to add more numbers.';return}
  const m1=$('msg1').value,m2=$('msg2').value;
  let html='<p><b>'+contacts.length+'</b> unique contact number(s) found. Green links mean WhatsApp was opened. Use <b>Mark Sent</b> only after you send the message in WhatsApp.</p><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Phone</th><th>Message 1 Link / Status</th><th>Message 2 Link / Status</th></tr></thead><tbody>';
- contacts.forEach((p,i)=>{const k1=p+'-m1',k2=p+'-m2';html+='<tr'+(p===DEFAULT_OWN_NUMBER?' style="background:#fff8e8;font-weight:600"':'')+'><td>'+(i+1)+'</td><td>+'+p+(p===DEFAULT_OWN_NUMBER?' <span class="status-pill">MY NUMBER</span>':'')+'</td><td><a class="'+((linkStates[k1]||'')!=='not-opened'&&linkStates[k1]==='opened'?'opened':'')+'" data-link-key="'+k1+'" target="_blank" rel="noopener noreferrer" href="'+makeLink(p,m1)+'">'+(linkStates[k1]==='opened'?'Opened WhatsApp':'Open WhatsApp')+'</a>'+statusCell(k1)+'</td><td><a class="'+(linkStates[k2]==='opened'?'opened':'')+'" data-link-key="'+k2+'" target="_blank" rel="noopener noreferrer" href="'+makeLink(p,m2)+'">'+(linkStates[k2]==='opened'?'Opened WhatsApp':'Open WhatsApp')+'</a>'+statusCell(k2)+'</td></tr>'});
+ contacts.forEach((p,i)=>{const k1=p+'-m1',k2=p+'-m2';html+='<tr'+(p===DEFAULT_OWN_NUMBER?' style="background:#fff8e8;font-weight:600"':'')+'><td>'+(i+1)+'</td><td>+'+p+(p===DEFAULT_OWN_NUMBER?' <span class="status-pill">MY NUMBER</span>':'')+'</td><td><div class="link-status"><a class="'+((linkStates[k1]||'')!=='not-opened'&&linkStates[k1]==='opened'?'opened':'')+'" data-link-key="'+k1+'" target="_blank" rel="noopener noreferrer" href="'+makeLink(p,m1)+'">'+(linkStates[k1]==='opened'?'Opened WhatsApp':'Open WhatsApp')+'</a>'+statusCell(k1)+'</div></td><td><div class="link-status"><a class="'+(linkStates[k2]==='opened'?'opened':'')+'" data-link-key="'+k2+'" target="_blank" rel="noopener noreferrer" href="'+makeLink(p,m2)+'">'+(linkStates[k2]==='opened'?'Opened WhatsApp':'Open WhatsApp')+'</a>'+statusCell(k2)+'</div></td></tr>'});
  $('results').innerHTML=html+'</tbody></table></div>';$('downloadBtn').disabled=false;
 }
 $('results').addEventListener('click',e=>{
